@@ -1,0 +1,8 @@
+# Personal Daymark backups
+daymark-record-*.json
+
+# Local archives and operating-system files
+*.zip
+Thumbs.db
+.DS_Store
+Desktop.ini

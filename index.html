@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A private, offline to-do list stored in your browser." />
+    <title>Daymark — Local To-Do List</title>
+    <link rel="icon" href="assets/icons/daymark-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">PRIVATE · OFFLINE · YOURS</p>
+          <h1>Make today<br /><span>feel doable.</span></h1>
+          <p class="hero-copy">A calm place for everything on your mind. Your tasks stay in this browser—no account, no cloud.</p>
+        </div>
+        <button class="date-card" id="calendarButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendarDialog">
+          <span id="dayName"></span>
+          <strong id="dayNumber"></strong>
+          <span id="monthYear"></span>
+          <span class="date-card-hint">View calendar</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="composer card" aria-labelledby="addHeading">
+          <div class="section-heading">
+            <div>
+              <p class="kicker">NEW TASK</p>
+              <h2 id="addHeading">What needs doing?</h2>
+            </div>
+          </div>
+
+          <form id="taskForm" novalidate>
+            <input type="hidden" id="taskId" />
+            <div class="field full">
+              <label for="title">Task title <span aria-hidden="true">*</span></label>
+              <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. Submit lab report" autocomplete="off" required />
+              <p class="error" id="titleError" aria-live="polite"></p>
+            </div>
+            <div class="field full">
+              <label for="description">Notes <span class="optional">Optional</span></label>
+              <textarea id="description" name="description" rows="3" maxlength="500" placeholder="Add details, links, or a quick reminder…"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="dueDate">Due date <span class="optional">Optional</span></label>
+                <input id="dueDate" name="dueDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="button ghost hidden" id="cancelEdit" type="button">Cancel edit</button>
+              <button class="button primary" id="submitButton" type="submit"><span aria-hidden="true">＋</span> Add task</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="workspace" aria-labelledby="tasksHeading">
+          <div class="toolbar-top">
+            <div>
+              <p class="kicker">YOUR LIST</p>
+              <h2 id="tasksHeading">Tasks <span id="taskCount" class="count">0</span></h2>
+            </div>
+            <div class="data-actions">
+              <button class="text-button" id="exportButton" type="button">Export JSON</button>
+              <label class="text-button import-label" for="importInput">Import JSON</label>
+              <input class="visually-hidden" id="importInput" type="file" accept="application/json,.json" />
+              <button class="text-button danger-text" id="clearCompleted" type="button">Clear completed</button>
+            </div>
+          </div>
+
+          <section class="backup-card card" aria-labelledby="backupHeading">
+            <div class="backup-copy">
+              <p class="kicker">DAILY LOCAL BACKUP</p>
+              <h3 id="backupHeading">Keep a dated JSON copy</h3>
+              <p id="backupStatus" role="status" aria-live="polite">Checking backup support…</p>
+              <p class="backup-note">Each change overwrites today’s file with your complete task list. A new file is created on the next day.</p>
+            </div>
+            <div class="backup-actions">
+              <button class="button ghost" id="backupFolderButton" type="button">Choose backup folder</button>
+              <button class="button ghost" id="backupNowButton" type="button" disabled>Back up now</button>
+            </div>
+          </section>
+
+          <div class="controls card">
+            <div class="search-wrap">
+              <span aria-hidden="true">⌕</span>
+              <label class="visually-hidden" for="search">Search tasks</label>
+              <input id="search" type="search" placeholder="Search tasks…" />
+            </div>
+            <label class="visually-hidden" for="sort">Sort tasks</label>
+            <select id="sort" class="sort-select">
+              <option value="created-desc">Newest first</option>
+              <option value="created-asc">Oldest first</option>
+              <option value="due-asc">Due date</option>
+              <option value="priority-desc">Priority</option>
+            </select>
+          </div>
+
+          <div class="filters" id="filters" role="group" aria-label="Filter tasks">
+            <button class="filter active" data-filter="all" type="button">All</button>
+            <button class="filter" data-filter="active" type="button">Active</button>
+            <button class="filter" data-filter="completed" type="button">Completed</button>
+            <button class="filter" data-filter="today" type="button">Today</button>
+            <button class="filter" data-filter="overdue" type="button">Overdue</button>
+          </div>
+
+          <div id="taskList" class="task-list" aria-live="polite"></div>
+          <div id="emptyState" class="empty-state card hidden">
+            <div class="empty-icon" aria-hidden="true">✓</div>
+            <h3 id="emptyTitle">A clear slate</h3>
+            <p id="emptyText">Add your first task above and take one small step forward.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer><span>Daymark</span> stores tasks locally and can keep daily JSON backups in a folder you choose.</footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="calendarDialog" class="calendar-dialog" aria-labelledby="calendarTitle">
+      <section class="calendar-panel">
+        <header class="calendar-header">
+          <div>
+            <p class="kicker">YOUR SCHEDULE</p>
+            <h2 id="calendarTitle">Due-date calendar</h2>
+          </div>
+          <button class="dialog-close" id="calendarClose" type="button" aria-label="Close calendar">×</button>
+        </header>
+
+        <div class="calendar-toolbar">
+          <button class="calendar-nav" id="calendarPrevious" type="button" aria-label="Previous month">←</button>
+          <h3 id="calendarMonth" aria-live="polite"></h3>
+          <button class="calendar-nav" id="calendarNext" type="button" aria-label="Next month">→</button>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Month calendar"></div>
+
+        <div class="calendar-legend" aria-label="Calendar color key">
+          <div><span class="legend-dot due-open-dot" aria-hidden="true"></span> None completed</div>
+          <div><span class="legend-dot due-mixed-dot" aria-hidden="true"></span> Partly completed</div>
+          <div><span class="legend-dot due-complete-dot" aria-hidden="true"></span> All completed</div>
+        </div>
+
+        <section class="calendar-details" aria-labelledby="calendarDetailsTitle">
+          <div class="calendar-details-heading">
+            <p class="kicker">TASKS DUE</p>
+            <h3 id="calendarDetailsTitle">Select a highlighted date</h3>
+          </div>
+          <div id="calendarTaskDetails" class="calendar-task-details" aria-live="polite">
+            <p class="calendar-prompt">Choose a colored date to see the task information.</p>
+          </div>
+        </section>
+      </section>
+    </dialog>
+
+    <dialog id="confirmDialog">
+      <form method="dialog" class="dialog-card">
+        <p class="kicker">PLEASE CONFIRM</p>
+        <h2 id="dialogTitle">Delete this task?</h2>
+        <p id="dialogMessage">This action cannot be undone.</p>
+        <div class="dialog-actions">
+          <button class="button ghost" value="cancel">Keep it</button>
+          <button class="button danger" id="confirmAction" value="confirm">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>
