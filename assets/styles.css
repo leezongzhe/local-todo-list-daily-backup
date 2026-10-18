@@ -87,6 +87,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--green); }
 .backup-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .backup-actions .button { min-height: 39px; padding: 0 15px; font-size: .78rem; }
 .backup-actions .button:disabled { cursor: not-allowed; opacity: .48; }
+.backup-actions .button.backup-enabled:disabled { border-color: var(--green); color: var(--green-dark); background: var(--green-soft); cursor: default; opacity: 1; }
 .controls { display: grid; grid-template-columns: 1fr 190px; gap: 12px; padding: 13px; }
 .search-wrap { position: relative; }
 .search-wrap span { position: absolute; top: 9px; left: 13px; color: var(--muted); font-size: 1.3rem; pointer-events: none; }

@@ -130,6 +130,13 @@ function setBackupStatus(message, type = "") {
   el.backupStatus.classList.toggle("backup-error", type === "error");
 }
 
+function setAutoBackupEnabled(enabled) {
+  el.backupNowButton.textContent = enabled ? "Auto-backup enabled" : "Enable auto-backup";
+  el.backupNowButton.disabled = enabled || !backupDirectoryHandle;
+  el.backupNowButton.classList.toggle("backup-enabled", enabled);
+  el.backupNowButton.setAttribute("aria-pressed", String(enabled));
+}
+
 function openBackupDatabase() {
   return new Promise((resolve, reject) => {
     if (!("indexedDB" in window)) {
@@ -178,12 +185,13 @@ async function hasWritePermission(handle, requestPermission = false) {
 async function writeDailyBackup(reason, requestPermission = false) {
   if (!backupDirectoryHandle) {
     setBackupStatus("Choose a folder to turn on daily backups.", "warning");
+    setAutoBackupEnabled(false);
     return false;
   }
 
   if (!(await hasWritePermission(backupDirectoryHandle, requestPermission))) {
-    setBackupStatus("Folder permission is needed. Choose the folder again or press Back up now.", "warning");
-    el.backupNowButton.disabled = false;
+    setBackupStatus("Auto-backup is paused. Press Enable auto-backup to restore folder access.", "warning");
+    setAutoBackupEnabled(false);
     return false;
   }
 
@@ -193,8 +201,8 @@ async function writeDailyBackup(reason, requestPermission = false) {
   await writable.write(makeBackupPayload(reason));
   await writable.close();
   const savedTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
-  setBackupStatus(`${fileName} updated at ${savedTime}.`);
-  el.backupNowButton.disabled = false;
+  setBackupStatus(`Auto-backup enabled · ${fileName} updated at ${savedTime}.`);
+  setAutoBackupEnabled(true);
   return true;
 }
 
@@ -203,6 +211,7 @@ function queueDailyBackup(reason) {
     .then(() => writeDailyBackup(reason))
     .catch(() => {
       setBackupStatus("The browser copy was saved, but the daily JSON backup could not be updated.", "error");
+      setAutoBackupEnabled(false);
     });
   return backupQueue;
 }
@@ -218,16 +227,19 @@ async function restoreBackupFolder() {
     backupDirectoryHandle = await loadBackupDirectory();
     if (!backupDirectoryHandle) {
       setBackupStatus("Choose a folder once to begin daily backups.", "warning");
+      setAutoBackupEnabled(false);
       return;
     }
-    el.backupNowButton.disabled = false;
     if (await hasWritePermission(backupDirectoryHandle)) {
-      setBackupStatus(`Ready to update ${dailyBackupFileName()}.`);
+      setBackupStatus(`Auto-backup enabled · Ready to update ${dailyBackupFileName()}.`);
+      setAutoBackupEnabled(true);
     } else {
-      setBackupStatus("Backup folder remembered. Press Back up now to restore permission.", "warning");
+      setBackupStatus("Backup folder remembered. Press Enable auto-backup to restore permission.", "warning");
+      setAutoBackupEnabled(false);
     }
   } catch {
     setBackupStatus("Choose a folder once to begin daily backups.", "warning");
+    setAutoBackupEnabled(false);
   }
 }
 
@@ -651,9 +663,8 @@ el.backupFolderButton.addEventListener("click", async () => {
     }
     backupDirectoryHandle = handle;
     await storeBackupDirectory(handle);
-    el.backupNowButton.disabled = false;
     await writeDailyBackup("Backup folder selected");
-    showToast("Daily backup folder connected");
+    showToast("Auto-backup enabled");
   } catch (error) {
     if (error?.name !== "AbortError") {
       setBackupStatus("Could not connect that folder. Your browser data is still safe.", "error");
@@ -663,9 +674,10 @@ el.backupFolderButton.addEventListener("click", async () => {
 
 el.backupNowButton.addEventListener("click", async () => {
   try {
-    if (await writeDailyBackup("Manual backup", true)) showToast("Today’s JSON record updated");
+    if (await writeDailyBackup("Auto-backup enabled", true)) showToast("Auto-backup enabled");
   } catch {
     setBackupStatus("Could not update the daily JSON record. Choose the backup folder again.", "error");
+    setAutoBackupEnabled(false);
   }
 });
 

@@ -62,7 +62,7 @@ daymark-record-2026-10-18.json
 
 The file contains the complete current task list. Changes made on the same day overwrite that day's snapshot; the next day receives a new file.
 
-For persistent permission in a recent Chrome version, press **Back up now** and choose **Allow on every visit** when Chrome offers that option. Chrome may ask again after browser data is cleared, the folder is moved, another Chrome profile is used, or permission is revoked.
+When folder permission needs to be restored, press **Enable auto-backup**. The button changes to **Auto-backup enabled** after access is granted. Choose **Allow on every visit** if Chrome offers that option. Chrome may ask again after browser data is cleared, the folder is moved, another Chrome profile is used, or permission is revoked.
 
 ## Restore a backup
 
@@ -94,7 +94,7 @@ Opening the app from a different location may also make Chrome treat it as a dif
 
 ### The backup folder needs permission again
 
-Press **Back up now** and approve access. Choose **Allow on every visit** if Chrome displays that choice. This permission is controlled by Chrome and cannot be bypassed by a normal web page.
+Press **Enable auto-backup** and approve access. The control changes to **Auto-backup enabled** when daily backups are active. Choose **Allow on every visit** if Chrome displays that choice. This permission is controlled by Chrome and cannot be bypassed by a normal web page.
 
 ### The desktop shortcut does not open
 
